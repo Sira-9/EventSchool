@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSchool | Event Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <h1><i class="fa-solid fa-calendar-days"></i> EventSchool</h1>
+        <p>Plan • Register • Participate</p>
+
+        <form id="loginForm">
+            <input id="username" type="text" placeholder="Your name" required>
+            <input id="email" type="email" placeholder="Email address" required>
+            <input id="password" type="password" placeholder="Password" required>
+
+            <select id="role">
+                <option value="Student">Student</option>
+                <option value="Admin">Admin</option>
+                <option value="Coordinator">Event Coordinator</option>
+            </select>
+
+            <button type="submit">Login</button>
+        </form>
+        <small>Demo application – use any details to log in.</small>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2><i class="fa-solid fa-calendar-days"></i> EventSchool</h2>
+
+        <nav>
+            <a onclick="showPage('dashboard')"><i class="fa fa-home"></i> Dashboard</a>
+            <a onclick="showPage('events')"><i class="fa fa-calendar"></i> Events</a>
+            <a onclick="showPage('calendar')"><i class="fa fa-calendar-week"></i> Calendar</a>
+            <a onclick="showPage('registrations')"><i class="fa fa-ticket"></i> My Registrations</a>
+            <a onclick="showPage('notifications')"><i class="fa fa-bell"></i> Notifications</a>
+            <a onclick="showPage('volunteers')"><i class="fa fa-users"></i> Volunteers</a>
+            <a onclick="showPage('budget')"><i class="fa fa-wallet"></i> Budget</a>
+            <a onclick="showPage('gallery')"><i class="fa fa-images"></i> Gallery</a>
+            <a onclick="showPage('feedback')"><i class="fa fa-star"></i> Feedback</a>
+            <a onclick="showPage('reports')"><i class="fa fa-chart-bar"></i> Reports</a>
+            <a onclick="showPage('profile')"><i class="fa fa-user"></i> Profile</a>
+        </nav>
+
+        <button class="logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <h3 id="pageTitle">Dashboard</h3>
+            <div>
+                <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+                <span id="welcomeUser"></span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page">
+            <h1>Welcome to EventSchool!</h1>
+            <p>Manage and explore your school events.</p>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <i class="fa fa-calendar"></i>
+                    <h2 id="totalEvents">0</h2>
+                    <p>Total Events</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fa fa-ticket"></i>
+                    <h2 id="totalRegistrations">0</h2>
+                    <p>Registrations</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fa fa-users"></i>
+                    <h2 id="totalVolunteers">0</h2>
+                    <p>Volunteers</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fa fa-check-circle"></i>
+                    <h2 id="totalCheckins">0</h2>
+                    <p>Checked In</p>
+                </div>
+            </div>
+
+            <div class="banner">
+                <h2>Participate. Learn. Grow.</h2>
+                <p>Be a part of exciting events at your school!</p>
+                <button onclick="showPage('events')">Explore Events</button>
+            </div>
+
+            <h2>Upcoming Events</h2>
+            <div id="upcomingEvents" class="event-grid"></div>
+        </section>
+
+        <!-- EVENTS -->
+        <section id="events" class="page hidden">
+            <div class="section-heading">
+                <h2>Explore Events</h2>
+                <button class="admin-only hidden" onclick="showPage('createEvent')">
+                    + Create Event
+                </button>
+            </div>
+
+            <div class="filters">
+                <input id="searchEvent" placeholder="Search events..."
+                    oninput="renderEvents()">
+                <select id="categoryFilter" onchange="renderEvents()">
+                    <option value="">All Categories</option>
+                    <option>Academic</option>
+                    <option>Cultural</option>
+                    <option>Sports</option>
+                    <option>Workshop</option>
+                    <option>Celebration</option>
+                </select>
+                <select id="statusFilter" onchange="renderEvents()">
+                    <option value="">All Statuses</option>
+                    <option>Planning</option>
+                    <option>Open for Registration</option>
+                    <option>Completed</option>
+                    <option>Cancelled</option>
+                </select>
+            </div>
+
+            <div id="eventList" class="event-grid"></div>
+        </section>
+
+        <!-- CREATE EVENT -->
+        <section id="createEvent" class="page hidden">
+            <h2>Create New Event</h2>
+            <form id="eventForm" class="form-card">
+                <input id="eventTitle" placeholder="Event Title" required>
+                <textarea id="eventDescription" placeholder="Description" required></textarea>
+
+                <select id="eventCategory">
+                    <option>Academic</option>
+                    <option>Cultural</option>
+                    <option>Sports</option>
+                    <option>Workshop</option>
+                    <option>Celebration</option>
+                </select>
+
+                <input id="eventDate" type="date" required>
+                <input id="eventTime" type="time" required>
+                <input id="eventVenue" placeholder="Venue" required>
+                <input id="eventLimit" type="number" placeholder="Maximum Participants" min="1" required>
+
+                <button type="submit">Create Event</button>
+            </form>
+        </section>
+
+        <!-- EVENT DETAILS -->
+        <section id="eventDetails" class="page hidden">
+            <div id="eventDetailContent"></div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section id="calendar" class="page hidden">
+            <h2>Event Calendar</h2>
+            <div class="calendar-controls">
+                <button onclick="changeMonth(-1)">❮</button>
+                <h3 id="calendarMonth"></h3>
+                <button onclick="changeMonth(1)">❯</button>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <!-- REGISTRATIONS -->
+        <section id="registrations" class="page hidden">
+            <h2>My Registrations</h2>
+            <div id="registrationList"></div>
+        </section>
+
+        <!-- QR CHECK-IN -->
+        <section id="checkin" class="page hidden">
+            <h2>Event Check-in</h2>
+            <p>Your registration QR code:</p>
+            <div id="qrCode" class="qr-box"></div>
+            <p id="qrInfo"></p>
+            <button onclick="showPage('registrations')">Back</button>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section id="notifications" class="page hidden">
+            <h2>Notifications</h2>
+            <div id="notificationList"></div>
+        </section>
+
+        <!-- VOLUNTEERS -->
+        <section id="volunteers" class="page hidden">
+            <h2>Volunteer Coordination</h2>
+            <form id="volunteerForm" class="form-card">
+                <input id="volunteerName" placeholder="Volunteer Name" required>
+                <input id="volunteerTask" placeholder="Assigned Task" required>
+                <button type="submit">Add Volunteer</button>
+            </form>
+            <div id="volunteerList"></div>
+        </section>
+
+        <!-- BUDGET -->
+        <section id="budget" class="page hidden">
+            <h2>Budget Management</h2>
+            <form id="budgetForm" class="form-card">
+                <input id="budgetName" placeholder="Expense Name" required>
+                <input id="budgetAmount" type="number" placeholder="Amount (₹)" min="0" required>
+                <button type="submit">Add Expense</button>
+            </form>
+            <h3 id="budgetTotal">Total Expenses: ₹0</h3>
+            <div id="budgetList"></div>
+        </section>
+
+        <!-- GALLERY -->
+        <section id="gallery" class="page hidden">
+            <h2>Event Photo Gallery</h2>
+            <div class="form-card">
+                <input type="file" id="photoUpload" accept="image/*">
+                <button onclick="uploadPhoto()">Upload Photo</button>
+            </div>
+            <div id="photoGallery" class="event-grid"></div>
+        </section>
+
+        <!-- FEEDBACK -->
+        <section id="feedback" class="page hidden">
+            <h2>Event Feedback</h2>
+            <form id="feedbackForm" class="form-card">
+                <select id="feedbackEvent"></select>
+                <select id="feedbackRating">
+                    <option value="5">★★★★★ - Excellent</option>
+                    <option value="4">★★★★ - Very Good</option>
+                    <option value="3">★★★ - Good</option>
+                    <option value="2">★★ - Average</option>
+                    <option value="1">★ - Needs Improvement</option>
+                </select>
+                <textarea id="feedbackMessage" placeholder="Share your experience"></textarea>
+                <button type="submit">Submit Feedback</button>
+            </form>
+            <div id="feedbackList"></div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="page hidden">
+            <h2>Reports & Analytics</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <h2 id="reportEvents">0</h2>
+                    <p>Events</p>
+                </div>
+                <div class="stat-card">
+                    <h2 id="reportRegistrations">0</h2>
+                    <p>Registrations</p>
+                </div>
+                <div class="stat-card">
+                    <h2 id="reportAttendance">0%</h2>
+                    <p>Attendance Rate</p>
+                </div>
+            </div>
+            <div id="reportBreakdown"></div>
+            <button onclick="exportCSV()">Export CSV Report</button>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="profile" class="page hidden">
+            <h2>My Profile</h2>
+            <form id="profileForm" class="form-card">
+                <input id="profileName" placeholder="Name" required>
+                <input id="profileEmail" type="email" placeholder="Email" required>
+                <button type="submit">Update Profile</button>
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
